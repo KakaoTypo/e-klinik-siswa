@@ -1,8 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><title>Admin - Overview</title>
+    <meta charset="UTF-8">
+    <title>Admin - Overview & Analytics</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN for visual analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        .analytics-table th, .analytics-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .analytics-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+        .badge-rank {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -11,10 +50,14 @@
                 <div class="logo-box">
                     <img src="clinic_siswa.png" alt="E-Klinik Siswa Logo">
                 </div>
-            <div class="brand-title"><h1>E-Klinik Siswa</h1><p>Clinic Administration</p></div>
+                <div class="brand-title">
+                    <h1>E-Klinik Siswa</h1>
+                    <p>Clinic Administration</p>
+                </div>
             </div>
             <div class="role-tag">Role: Admin</div>
         </header>
+
         <nav>
             <a href="admin-overview.html" class="active">Overview</a>
             <a href="admin-appointments.html">Appointments</a>
@@ -23,15 +66,124 @@
             <a href="admin-archive.html">Graduation Archive</a>
             <a href="#" onclick="logout()" style="color: var(--danger); margin-left: auto;">Logout</a>
         </nav>
+
         <div class="content">
+            <!-- Top KPI Summary Cards -->
             <div class="grid">
-                <div class="card"><h3>Total Visits</h3><p style="font-size:1.5rem; font-weight:bold;">1,240</p></div>
-                <div class="card"><h3>System Status</h3><p style="font-size:1.5rem; font-weight:bold; color:var(--success);">Operational</p></div>
-                <div class="card"><h3>Archived Profiles</h3><p style="font-size:1.5rem; font-weight:bold;">310</p></div>
+                <div class="card">
+                    <h3>Total Visits</h3>
+                    <p style="font-size:1.5rem; font-weight:bold;">1,240</p>
+                </div>
+                <div class="card">
+                    <h3>Top Reported Illness</h3>
+                    <p style="font-size:1.5rem; font-weight:bold; color:var(--primary, #2563eb);">Viral Fever (34%)</p>
+                </div>
+                <div class="card">
+                    <h3>Archived Profiles</h3>
+                    <p style="font-size:1.5rem; font-weight:bold;">310</p>
+                </div>
+            </div>
+
+            <!-- Common Illnesses Analytics Section -->
+            <div class="analytics-grid">
+                <!-- Left: Bar Chart -->
+                <div class="card">
+                    <h3>Common Illnesses Distribution</h3>
+                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem;">
+                        Based on recorded Consultation Diagnoses
+                    </p>
+                    <canvas id="illnessChart" height="200"></canvas>
+                </div>
+
+                <!-- Right: Top Diagnoses Breakdown Table -->
+                <div class="card">
+                    <h3>Top Diagnoses Summary</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">
+                        Ranked by total student consultation cases
+                    </p>
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Diagnosis (Illness)</th>
+                                <th>Cases</th>
+                                <th>Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge-rank">#1</span></td>
+                                <td>Viral Fever / URTI</td>
+                                <td><strong>420</strong></td>
+                                <td>33.9%</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-rank">#2</span></td>
+                                <td>Acute Gastritis</td>
+                                <td><strong>285</strong></td>
+                                <td>23.0%</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-rank">#3</span></td>
+                                <td>Migraine / Tension Headache</td>
+                                <td><strong>210</strong></td>
+                                <td>16.9%</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-rank">#4</span></td>
+                                <td>Allergic Rhinitis</td>
+                                <td><strong>175</strong></td>
+                                <td>14.1%</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-rank">#5</span></td>
+                                <td>Minor Sprain / Injury</td>
+                                <td><strong>150</strong></td>
+                                <td>12.1%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
+
     <script src="auth.js"></script>
-    <script>checkAccess('admin');</script>
+    <script>
+        checkAccess('admin');
+
+        // Render Common Illnesses Chart (Sample Data - will connect to Servlet/JSP later)
+        const ctx = document.getElementById('illnessChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Viral Fever', 'Gastritis', 'Migraine', 'Allergic Rhinitis', 'Minor Injury'],
+                datasets: [{
+                    label: 'Number of Cases',
+                    data: [420, 285, 210, 175, 150],
+                    backgroundColor: [
+                        '#2563eb',
+                        '#3b82f6',
+                        '#60a5fa',
+                        '#93c5fd',
+                        '#bfdbfe'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>
